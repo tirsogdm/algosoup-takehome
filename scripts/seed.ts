@@ -90,7 +90,8 @@ const SEEDS: Seed[] = [
     lat: 51.52431, lng: -0.07458,
     maxParty: 2, arriveMinutes: 5, minutesPerTicket: 5,
     questions: MARGIN_QUESTIONS,
-    lastDay: today.date,
+    // A couple of weeks out, so it never drops off Explore at midnight.
+    lastDay: addDays(today.date, 14),
     called: { name: "Sam", party: 1, answers: { copy: "Hardback", photo: "No photo" }, minutesAgo: 1.8 },
     waiting: [
       { name: "Priya", party: 2, answers: { copy: "Hardback", photo: "Photo" } },
