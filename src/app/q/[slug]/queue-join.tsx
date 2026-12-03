@@ -51,7 +51,7 @@ export function QueueJoin({ view }: { view: QueueView }) {
     >
       <VenueRow name={q.name} address={q.address} photoUrl={q.photoUrl} divided={false} />
 
-      <section className="flex flex-col gap-2.5 border-b border-line px-5 pt-0.5 pb-4 md:px-6 md:pb-5">
+      <section className="flex flex-col gap-2 border-b border-line px-5 pt-0.5 pb-3 md:gap-2.5 md:px-6 md:pb-5">
         {q.description && <p className="text-base leading-5.25">{q.description}</p>}
         <PillRow>
           <Tag>{q.maxParty === 1 ? "Just you" : `Up to ${q.maxParty} people`}</Tag>
@@ -61,12 +61,12 @@ export function QueueJoin({ view }: { view: QueueView }) {
         </PillRow>
       </section>
 
-      <section className="flex flex-col gap-2 border-b border-line px-5 py-4 md:px-6 md:py-5">
+      <section className="flex flex-col gap-1.5 border-b border-line px-5 py-3 md:gap-2 md:px-6 md:py-5">
         <span className="text-sm text-muted">Current wait</span>
         {a.kind === "open" ? (
           <>
             <div className="flex items-baseline gap-2.5">
-              <span className="text-[40px] leading-11 font-semibold tracking-[-0.03em] md:text-[56px] md:leading-15">
+              <span className="text-[32px] leading-9 font-semibold tracking-[-0.03em] md:text-[56px] md:leading-15">
                 {view.waitMinutes === 0 ? "No wait" : `${view.waitMinutes} min`}
               </span>
               {view.waitMinutes > 0 && <span className="text-sm text-muted">around {view.around}</span>}
@@ -80,7 +80,7 @@ export function QueueJoin({ view }: { view: QueueView }) {
           </>
         ) : (
           <>
-            <span className="text-[40px] leading-11 font-semibold tracking-[-0.03em] text-muted md:text-[56px] md:leading-15">
+            <span className="text-[32px] leading-9 font-semibold tracking-[-0.03em] text-muted md:text-[56px] md:leading-15">
               {a.kind === "paused" ? "Paused" : a.kind === "opens" ? opensLabel(a) : "Finished"}
             </span>
             <span className="text-base text-muted">

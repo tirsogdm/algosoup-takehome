@@ -34,11 +34,11 @@ export function Band({
     );
   }
   return (
-    <div className={`flex flex-col gap-3.5 p-5 md:px-6 ${bg}`}>
+    <div className={`flex flex-col gap-2.5 px-5 py-3.5 md:gap-3.5 md:p-5 md:px-6 ${bg}`}>
       <div className="flex flex-col gap-0.5">
         <div className={`text-base ${tint}`}>{lead}</div>
         <div className="flex items-baseline gap-2.5">
-          <span className="text-[64px] leading-16 font-semibold tracking-[-0.035em] text-white tabular-nums md:text-[72px] md:leading-18">
+          <span className="text-[44px] leading-12 font-semibold tracking-[-0.035em] text-white tabular-nums md:text-[72px] md:leading-18">
             {figure}
           </span>
           {note && <span className={`text-sm ${tint}`}>{note}</span>}
