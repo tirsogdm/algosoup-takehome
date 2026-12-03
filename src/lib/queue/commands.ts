@@ -11,6 +11,7 @@ import { and, eq, inArray, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { queues, tickets, updates, type Ticket } from "@/db/schema";
 import { newToken } from "@/lib/tokens";
+import { availability } from "./availability";
 import {
   planCallNext,
   planGoBack,
@@ -37,7 +38,7 @@ export type { Notify } from "./line";
 
 export type JoinResult =
   | { ok: true; existing: boolean; ticket: Ticket; notify: Notify[] }
-  | Failure<"queue_not_found" | JoinFailure>
+  | Failure<"queue_not_found" | "queue_not_open" | JoinFailure>
   | AnswerFailure;
 export type LeaveResult = { ok: true; ticket: Ticket; notify: Notify[] } | Failure<"ticket_not_found" | LeaveFailure>;
 export type RemoveResult = { ok: true; ticket: Ticket; notify: Notify[] } | Failure<"queue_not_found" | RemoveFailure>;
@@ -124,6 +125,22 @@ export function joinQueue(slug: string, input: JoinInput): Promise<JoinResult> {
     if (!plan.ok) return plan;
     if (plan.existing) {
       return { ok: true, existing: true, ticket: await getTicket(tx, plan.ticketId), notify: plan.notify };
+    }
+    // New Tickets only while the Queue is open: not Paused, Closed, outside Opening hours or Finished.
+    const [hours] = await tx
+      .select({
+        state: queues.state,
+        openDays: queues.openDays,
+        opensAt: queues.opensAt,
+        closesAt: queues.closesAt,
+        lastDay: queues.lastDay,
+      })
+      .from(queues)
+      .where(eq(queues.id, locked.queueId));
+    const open = availability(hours, now);
+    if (open.kind !== "open") {
+      const reason = open.kind === "paused" ? "queue_paused" : open.kind === "finished" ? "queue_closed" : "queue_not_open";
+      return { ok: false, reason };
     }
     // lineKey is left to the identity default, which is larger than any key already in use.
     const [ticket] = await tx

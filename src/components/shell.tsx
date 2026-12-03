@@ -47,7 +47,7 @@ export function Shell({
   );
 }
 
-function Header({ tag, right, className = "" }: { tag?: string; right?: ReactNode; className?: string }) {
+export function Header({ tag, right, className = "" }: { tag?: string; right?: ReactNode; className?: string }) {
   return (
     <header className={`flex items-center justify-between px-5 pt-3 pb-3 md:px-6 md:pt-5 md:pb-4 ${className}`}>
       <div className="flex items-center gap-2.5">

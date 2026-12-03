@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   queue_not_found: "We couldn't find this queue.",
   queue_closed: "This queue has closed.",
   queue_paused: "Joining is paused for now, try again in a bit.",
+  queue_not_open: "This queue isn't open right now.",
   invalid_email: "That email doesn't look right.",
   missing_name: "Add your name so the host can call you.",
   invalid_party_size: "Check your party size.",

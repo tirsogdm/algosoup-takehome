@@ -104,8 +104,17 @@ export function Map({
     });
     return () => {
       cancelled = true;
-      map.current?.remove();
+      // Stop any pan/zoom animation first: removing mid-animation throws "_leaflet_pos" errors.
+      const m = map.current;
+      if (m) {
+        m.stop();
+        m.off();
+        m.remove();
+      }
       map.current = null;
+      pinLayer.current = null;
+      youMarker.current = null;
+      setReady(false);
     };
     // The map is created once; later centre changes go through the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useTransition } from "react";
 import { Band, BandKey, DotStrip } from "@/components/band";
 import { Button } from "@/components/button";
 import { Map, type MapPin } from "@/components/map";
@@ -10,6 +10,7 @@ import { Shell } from "@/components/shell";
 import { FeedHeading, UpdatesFeed, type FeedItem } from "@/components/updates-feed";
 import { Reconnecting, VenueRow } from "@/components/venue-row";
 import { clock } from "@/lib/london";
+import { useArrivalCountdown } from "@/lib/use-countdown";
 import { usePoll } from "@/lib/use-poll";
 import type { FeedRow, TicketView } from "@/lib/views";
 import { leaveAction } from "./actions";
@@ -101,17 +102,9 @@ export function TicketLive({ token, initial }: { token: string; initial: TicketV
   );
 }
 
-/** Green band with the countdown to reach the front, ticking every second. */
+/** Green band with the countdown to reach the front. */
 function CalledBand({ name, calledAt, arriveMinutes, serverNow }: { name: string; calledAt: string; arriveMinutes: number; serverNow: string }) {
-  // Correct for the device clock being off from the server's.
-  const [skew] = useState(() => new Date(serverNow).getTime() - Date.now());
-  const deadline = new Date(calledAt).getTime() + arriveMinutes * 60_000;
-  const [now, setNow] = useState(() => Date.now() + skew);
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + skew), 1000);
-    return () => clearInterval(id);
-  }, [skew]);
-  const left = Math.max(0, Math.round((deadline - now) / 1000));
+  const left = useArrivalCountdown(calledAt, arriveMinutes, serverNow);
   return (
     <Band
       tone="green"
@@ -120,7 +113,7 @@ function CalledBand({ name, calledAt, arriveMinutes, serverNow }: { name: string
           {name}, <BandKey>it&apos;s your turn</BandKey>, head to the front
         </>
       }
-      figure={`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
+      figure={left}
       note="left to arrive"
     >
       <span className="text-base text-white">Give your name at the front</span>

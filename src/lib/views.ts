@@ -157,3 +157,59 @@ export async function liveTicketToken(queueId: string, token: string | undefined
     .where(and(eq(tickets.token, token), eq(tickets.queueId, queueId), inArray(tickets.status, ["waiting", "called"])));
   return t?.token ?? null;
 }
+
+export type HostTicket = {
+  id: string;
+  name: string;
+  partySize: number;
+  /** Answers by Question id. */
+  answers: Record<string, string>;
+  joinedAt: string;
+  calledAt: string | null;
+};
+
+export type HostView = {
+  queue: PublicQueue & { state: Queue["state"] };
+  availability: Availability;
+  called: HostTicket | null;
+  waiting: HostTicket[];
+  /** The Host's own Updates from today, newest first. */
+  updates: FeedRow[];
+  now: string;
+};
+
+const hostTicket = (t: Ticket): HostTicket => ({
+  id: t.id,
+  name: t.name,
+  partySize: t.partySize,
+  answers: t.answers,
+  joinedAt: t.joinedAt.toISOString(),
+  calledAt: t.calledAt?.toISOString() ?? null,
+});
+
+/** The host console's view, by Host link token. */
+export async function getHostView(hostToken: string, now = new Date()): Promise<HostView | null> {
+  const [q] = await db.select().from(queues).where(eq(queues.hostToken, hostToken));
+  if (!q) return null;
+  const startOfToday = new Date(now.getTime() - 24 * 60 * 60_000);
+  const [line, feed] = await Promise.all([
+    loadLine(q, now),
+    db
+      .select({ id: updates.id, kind: updates.kind, body: updates.body, at: updates.createdAt })
+      .from(updates)
+      .where(and(eq(updates.queueId, q.id), eq(updates.kind, "host"), gte(updates.createdAt, startOfToday)))
+      .orderBy(desc(updates.createdAt))
+      .limit(30),
+  ]);
+  const today = londonNow(now).date;
+  return {
+    queue: { ...publicQueue(q, now), state: q.state },
+    availability: availability(q, now),
+    called: line.called && hostTicket(line.called),
+    waiting: line.waiting.map(hostTicket),
+    updates: feed
+      .filter((u) => londonNow(u.at).date === today)
+      .map((u) => ({ id: u.id, kind: u.kind, body: u.body, at: u.at.toISOString() })),
+    now: now.toISOString(),
+  };
+}
