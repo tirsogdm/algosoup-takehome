@@ -10,11 +10,14 @@ export function ScrollFade({
   children,
   hiddenLabel,
   className = "",
+  desktopOnly = false,
 }: {
   children: ReactNode;
   /** Builds the hint from the number of items hidden below, e.g. n => `${n} more queues below`. */
   hiddenLabel: (hidden: number) => string;
   className?: string;
+  /** Scroll inside itself only from md up; on mobile it's part of a page that scrolls as one. */
+  desktopOnly?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(0);
@@ -45,8 +48,13 @@ export function ScrollFade({
   }, []);
 
   return (
-    <div className={`relative flex min-h-0 grow flex-col ${className}`}>
-      <div ref={ref} className="min-h-0 grow overflow-y-auto px-5 pb-12 [scrollbar-width:none] md:px-6 [&::-webkit-scrollbar]:hidden">
+    <div className={`relative flex flex-col ${desktopOnly ? "md:min-h-0 md:grow" : "min-h-0 grow"} ${className}`}>
+      <div
+        ref={ref}
+        className={`px-5 [scrollbar-width:none] md:px-6 [&::-webkit-scrollbar]:hidden ${
+          desktopOnly ? "pb-4 md:min-h-0 md:grow md:overflow-y-auto md:pb-12" : "min-h-0 grow overflow-y-auto pb-12"
+        }`}
+      >
         {children}
       </div>
       {hidden > 0 && (

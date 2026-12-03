@@ -44,10 +44,30 @@ export function QueueJoin({ view }: { view: QueueView }) {
     });
   }
 
+  const joinRow = (
+    <div className="flex flex-col gap-2 border-t border-line px-5 pt-3 pb-5 md:px-6 md:pb-6">
+      {error && <p className="text-sm text-red">{error}</p>}
+      <div className="flex gap-2.5">
+        <Stepper
+          value={party}
+          min={1}
+          max={q.maxParty}
+          onChange={setParty}
+          format={(n) => (n === 1 ? "1 person" : `${n} people`)}
+        />
+        <Button className="grow py-3.5" disabled={!ready || pending} onClick={join}>
+          {pending ? "Joining…" : "Join the queue"}
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <Shell
+      mobileScroll
       mapHeight="h-42"
       map={<Map center={centre} zoom={16} pins={pins} directionsTo={centre} />}
+      footer={a.kind === "open" && joinRow}
     >
       <VenueRow name={q.name} address={q.address} photoUrl={q.photoUrl} divided={false} />
 
@@ -97,6 +117,7 @@ export function QueueJoin({ view }: { view: QueueView }) {
       {a.kind === "open" && (
         <>
           <ScrollFade
+            desktopOnly
             className="pt-4"
             hiddenLabel={(n) => `${n} more ${n === 1 ? "question" : "questions"} below`}
           >
@@ -132,21 +153,6 @@ export function QueueJoin({ view }: { view: QueueView }) {
               </div>
             ))}
           </ScrollFade>
-          <div className="flex flex-col gap-2 border-t border-line px-5 pt-3 pb-5 md:px-6 md:pb-6">
-            {error && <p className="text-sm text-red">{error}</p>}
-            <div className="flex gap-2.5">
-              <Stepper
-                value={party}
-                min={1}
-                max={q.maxParty}
-                onChange={setParty}
-                format={(n) => (n === 1 ? "1 person" : `${n} people`)}
-              />
-              <Button className="grow py-3.5" disabled={!ready || pending} onClick={join}>
-                {pending ? "Joining…" : "Join the queue"}
-              </Button>
-            </div>
-          </div>
         </>
       )}
     </Shell>
