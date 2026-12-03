@@ -85,7 +85,7 @@ export function ExploreView({ queues }: { queues: ExploreQueue[] }) {
       onQuery={setQuery}
       area={area}
       filters={
-        <PillRow wrap>
+        <PillRow>
           <Pill selected={type === "all"} onClick={() => setType("all")}>
             All
           </Pill>
