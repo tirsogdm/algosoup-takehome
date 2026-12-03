@@ -12,6 +12,8 @@ export function Shell({
   top,
   map,
   mapHeight = "h-51",
+  footer,
+  mobileScroll = false,
   children,
 }: {
   /** Small grey tag beside the wordmark ("Host", "New queue"). */
@@ -22,8 +24,35 @@ export function Shell({
   map?: ReactNode;
   /** Mobile map strip height (Tailwind class). */
   mapHeight?: string;
+  /** Pinned to the bottom of the panel (e.g. the Join row, the Ticket's actions). */
+  footer?: ReactNode;
+  /**
+   * Mobile only: everything between the header and `footer` (map strip included) scrolls as one,
+   * instead of sections scrolling on their own. Desktop keeps the fixed panel and map.
+   */
+  mobileScroll?: boolean;
   children: ReactNode;
 }) {
+  if (mobileScroll) {
+    return (
+      <div className="flex h-dvh flex-col overflow-hidden md:grid md:grid-cols-[440px_minmax(0,1fr)] md:grid-rows-[auto_auto_minmax(0,1fr)_auto]">
+        <Header tag={tag} right={headerRight} className="shrink-0 border-b border-line md:col-start-1 md:row-start-1 md:border-b-0" />
+        {/* One scroller on mobile; on desktop its children become grid items. */}
+        <div className="min-h-0 grow overflow-y-auto overscroll-contain [scrollbar-width:none] md:contents [&::-webkit-scrollbar]:hidden">
+          {top && <div className="md:col-start-1 md:row-start-2">{top}</div>}
+          {map && (
+            <div
+              className={`relative ${mapHeight} border-b border-line md:col-start-2 md:row-span-4 md:row-start-1 md:h-auto md:border-b-0 md:border-l`}
+            >
+              {map}
+            </div>
+          )}
+          <main className="flex flex-col md:col-start-1 md:row-start-3 md:min-h-0">{children}</main>
+        </div>
+        {footer && <div className="shrink-0 bg-white md:col-start-1 md:row-start-4">{footer}</div>}
+      </div>
+    );
+  }
   return (
     <div
       className={

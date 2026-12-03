@@ -45,11 +45,27 @@ export function TicketLive({ token, initial }: { token: string; initial: TicketV
     });
   }
 
+  const actions = (
+    <div className="flex flex-col gap-2.5 border-t border-line px-5 pt-3.5 pb-6 md:px-6">
+      <span className="text-sm font-medium text-muted">{t.status === "called" ? "Can't make it?" : "Change of plans?"}</span>
+      <Button look="secondary" disabled={!canGoBack || goingBack || leaving} onClick={goBack}>
+        {goingBack ? "Going back…" : "Go back one place"}
+      </Button>
+      <div className="flex justify-center">
+        <Button look="danger" disabled={leaving} onClick={leave}>
+          {leaving ? "Leaving…" : "Leave the queue"}
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <Shell
+      mobileScroll
       headerRight={<Reconnecting show={reconnecting} />}
       mapHeight="h-42"
       map={<Map center={centre} zoom={16} pins={pins} directionsTo={centre} />}
+      footer={inLine && !closed && actions}
     >
       <VenueRow name={q.name} address={q.address} photoUrl={q.photoUrl} />
 
@@ -92,24 +108,11 @@ export function TicketLive({ token, initial }: { token: string; initial: TicketV
         <Ended {...endedCopy(t.status, q.name)} slug={q.slug} />
       )}
 
-      <ScrollFade className="pt-4.5" hiddenLabel={(n) => `${n} earlier ${n === 1 ? "update" : "updates"} below`}>
+      <ScrollFade desktopOnly className="pt-4.5" hiddenLabel={(n) => `${n} earlier ${n === 1 ? "update" : "updates"} below`}>
         <FeedHeading />
         <UpdatesFeed items={items} />
       </ScrollFade>
 
-      {inLine && !closed && (
-        <div className="flex flex-col gap-2.5 border-t border-line px-5 pt-3.5 pb-6 md:px-6">
-          <span className="text-sm font-medium text-muted">{t.status === "called" ? "Can't make it?" : "Change of plans?"}</span>
-          <Button look="secondary" disabled={!canGoBack || goingBack || leaving} onClick={goBack}>
-            {goingBack ? "Going back…" : "Go back one place"}
-          </Button>
-          <div className="flex justify-center">
-            <Button look="danger" disabled={leaving} onClick={leave}>
-              {leaving ? "Leaving…" : "Leave the queue"}
-            </Button>
-          </div>
-        </div>
-      )}
     </Shell>
   );
 }
