@@ -13,13 +13,14 @@ import { clock } from "@/lib/london";
 import { useArrivalCountdown } from "@/lib/use-countdown";
 import { usePoll } from "@/lib/use-poll";
 import type { FeedRow, TicketView } from "@/lib/views";
-import { leaveAction } from "./actions";
+import { goBackAction, leaveAction } from "./actions";
 
 /** The live Ticket: band (waiting / you're up), Updates feed, and the change-of-plans actions. */
 export function TicketLive({ token, initial }: { token: string; initial: TicketView }) {
   const { data: view, reconnecting, refresh } = usePoll<TicketView>(`/api/tickets/${token}`, initial);
   const { queue: q, ticket: t } = view;
   const [leaving, startLeave] = useTransition();
+  const [goingBack, startGoBack] = useTransition();
 
   const centre = useMemo(() => ({ lat: q.lat, lng: q.lng }), [q.lat, q.lng]);
   const pins = useMemo<MapPin[]>(() => [{ id: q.id, lat: q.lat, lng: q.lng, label: q.name }], [q.id, q.lat, q.lng, q.name]);
@@ -32,6 +33,14 @@ export function TicketLive({ token, initial }: { token: string; initial: TicketV
     if (!window.confirm(`Leave the queue for ${q.name}? You'll lose your place.`)) return;
     startLeave(async () => {
       await leaveAction(token);
+      await refresh();
+    });
+  }
+
+  const canGoBack = t.status === "called" ? view.waitingCount > 0 : (view.line?.behind ?? 0) > 0;
+  function goBack() {
+    startGoBack(async () => {
+      await goBackAction(token);
       await refresh();
     });
   }
@@ -91,6 +100,9 @@ export function TicketLive({ token, initial }: { token: string; initial: TicketV
       {inLine && !closed && (
         <div className="flex flex-col gap-2.5 border-t border-line px-5 pt-3.5 pb-6 md:px-6">
           <span className="text-sm font-medium text-muted">{t.status === "called" ? "Can't make it?" : "Change of plans?"}</span>
+          <Button look="secondary" disabled={!canGoBack || goingBack || leaving} onClick={goBack}>
+            {goingBack ? "Going back…" : "Go back one place"}
+          </Button>
           <div className="flex justify-center">
             <Button look="danger" disabled={leaving} onClick={leave}>
               {leaving ? "Leaving…" : "Leave the queue"}

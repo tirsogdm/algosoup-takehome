@@ -30,18 +30,18 @@ export async function setPaused(hostToken: string, paused: boolean): Promise<{ o
 }
 
 /** Close the Queue for good. Returns the Tickets still in line, so the caller can tell them. */
-export async function closeQueue(hostToken: string): Promise<{ ok: boolean; stillInLine: Ticket[] }> {
+export async function closeQueue(hostToken: string): Promise<{ ok: boolean; queueName: string; stillInLine: Ticket[] }> {
   return db.transaction(async (tx) => {
     const [q] = await tx
       .update(queues)
       .set({ state: "closed" })
       .where(and(eq(queues.hostToken, hostToken), ne(queues.state, "closed")))
-      .returning({ id: queues.id });
-    if (!q) return { ok: false, stillInLine: [] };
+      .returning({ id: queues.id, name: queues.name });
+    if (!q) return { ok: false, queueName: "", stillInLine: [] };
     const stillInLine = await tx
       .select()
       .from(tickets)
       .where(and(eq(tickets.queueId, q.id), inArray(tickets.status, ["waiting", "called"])));
-    return { ok: true, stillInLine };
+    return { ok: true, queueName: q.name, stillInLine };
   });
 }

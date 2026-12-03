@@ -18,6 +18,17 @@ describe("appBaseUrl", () => {
     ).toBe("https://nextup.me.uk");
   });
 
+  it("uses the branch URL on preview deployments, not production", () => {
+    expect(
+      appBaseUrl({
+        VERCEL_ENV: "preview",
+        VERCEL_PROJECT_PRODUCTION_URL: "nextup.me.uk",
+        VERCEL_BRANCH_URL: "nextup-git-feature-x.vercel.app",
+        VERCEL_URL: "nextup-abc.vercel.app",
+      }),
+    ).toBe("https://nextup-git-feature-x.vercel.app");
+  });
+
   it("then VERCEL_URL over https", () => {
     expect(appBaseUrl({ VERCEL_URL: "nextup-abc.vercel.app" })).toBe("https://nextup-abc.vercel.app");
   });

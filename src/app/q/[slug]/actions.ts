@@ -1,8 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import type { Answers } from "@/db/schema";
 import { joinQueue } from "@/lib/queue/commands";
+import { sendNotifications } from "@/lib/notify";
 import { ticketCookieName, ticketCookieOptions } from "@/lib/ticket-cookie";
 
 export type JoinState = { ok: true; token: string } | { ok: false; message: string; questionId?: string };
@@ -34,5 +36,6 @@ export async function joinAction(
     };
   }
   (await cookies()).set(ticketCookieName(result.ticket.queueId), result.ticket.token, ticketCookieOptions);
+  after(() => sendNotifications(result.notify));
   return { ok: true, token: result.ticket.token };
 }

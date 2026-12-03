@@ -92,6 +92,8 @@ export type TicketView = {
   ticket: { id: string; name: string; status: Ticket["status"]; partySize: number; calledAt: string | null };
   /** Set while waiting. */
   line: { place: number; ahead: number; behind: number; waitMinutes: number; around: string } | null;
+  /** Waiting Tickets in the whole Queue (a Called Ticket can only go back if someone's waiting). */
+  waitingCount: number;
   updates: FeedRow[];
   now: string;
 };
@@ -141,6 +143,7 @@ export async function getTicketView(token: string, now = new Date()): Promise<Ti
       calledAt: t.calledAt?.toISOString() ?? null,
     },
     line: lineInfo,
+    waitingCount: line.waiting.length,
     updates: feed
       .filter((u) => u.kind !== "host" || londonNow(u.at).date === today)
       .map((u) => ({ id: u.id, kind: u.kind, body: u.body, at: u.at.toISOString() })),
