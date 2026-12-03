@@ -36,9 +36,15 @@ export function Tag({ children }: { children: ReactNode }) {
   return <span className="shrink-0 whitespace-nowrap rounded-full bg-surface px-2.5 py-1.5 text-xs text-ink">{children}</span>;
 }
 
-/** One row of pills or tags that scrolls sideways, bleeding off the right edge. */
-export function PillRow({ children }: { children: ReactNode }) {
+/**
+ * A row of pills or tags. By default one row that scrolls sideways, bleeding off the right edge
+ * (info tags); `wrap` lets them flow onto more lines instead (Explore's type filters).
+ */
+export function PillRow({ wrap = false, children }: { wrap?: boolean; children: ReactNode }) {
+  if (wrap) return <div className="flex flex-wrap gap-1.5">{children}</div>;
   return (
-    <div className="-mr-5 flex gap-1.5 overflow-x-auto pr-5 [scrollbar-width:none] md:-mr-6 md:pr-6">{children}</div>
+    <div className="-mr-5 flex gap-1.5 overflow-x-auto pr-5 [scrollbar-width:none] md:-mr-6 md:pr-6 [&::-webkit-scrollbar]:hidden">
+      {children}
+    </div>
   );
 }

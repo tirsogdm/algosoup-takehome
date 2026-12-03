@@ -44,11 +44,14 @@ export function ExploreView({ queues }: { queues: ExploreQueue[] }) {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    const ctrl = new AbortController();
-    areaLabel(searchCentre, ctrl.signal).then((label) => {
-      if (!ctrl.signal.aborted) setArea(label);
+    // A stale lookup is just ignored; aborting it surfaces as a dev-overlay AbortError.
+    let current = true;
+    areaLabel(searchCentre).then((label) => {
+      if (current) setArea(label);
     });
-    return () => ctrl.abort();
+    return () => {
+      current = false;
+    };
   }, [searchCentre]);
 
   const rows = useMemo<Row[]>(() => {
@@ -82,7 +85,7 @@ export function ExploreView({ queues }: { queues: ExploreQueue[] }) {
       onQuery={setQuery}
       area={area}
       filters={
-        <PillRow>
+        <PillRow wrap>
           <Pill selected={type === "all"} onClick={() => setType("all")}>
             All
           </Pill>

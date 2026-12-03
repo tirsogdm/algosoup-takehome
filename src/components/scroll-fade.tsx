@@ -46,7 +46,7 @@ export function ScrollFade({
 
   return (
     <div className={`relative flex min-h-0 grow flex-col ${className}`}>
-      <div ref={ref} className="min-h-0 grow overflow-y-auto px-5 pb-12 md:px-6">
+      <div ref={ref} className="min-h-0 grow overflow-y-auto px-5 pb-12 [scrollbar-width:none] md:px-6 [&::-webkit-scrollbar]:hidden">
         {children}
       </div>
       {hidden > 0 && (
