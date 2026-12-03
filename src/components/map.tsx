@@ -92,7 +92,7 @@ export function Map({
       if (cancelled || !el.current) return;
       L.current = leaflet;
       const m = leaflet.map(el.current, { zoomControl: false, attributionControl: true }).setView([center.lat, center.lng], zoom);
-      leaflet.tileLayer(TILES, { subdomains: "abcd", maxZoom: 16, attribution: ATTRIBUTION }).addTo(m);
+      leaflet.tileLayer(TILES, { subdomains: "abcd", maxZoom: 16, detectRetina: true, attribution: ATTRIBUTION }).addTo(m);
       m.attributionControl.setPrefix(false);
       m.on("moveend", () => {
         const c = m.getCenter();
