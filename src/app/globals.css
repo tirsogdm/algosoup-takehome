@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Paper design tokens (see the Paper read me: "Type & colour"). */
+@theme {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --color-cobalt: #1f3dff;
+  --color-cobalt-soft: #eef0ff;
+  --color-cobalt-tint: #c9d0ff;
+  --color-green: #0a7d47;
+  --color-green-soft: #e3f5ea;
+  --color-green-tint: #c8f2da;
+  --color-mint: #5cf2a8;
+  --color-red: #d93636;
+  --color-ink: #0b0b12;
+  --color-muted: #5a5b66;
+  --color-faint: #9a9cab;
+  --color-line: #ecedf2;
+  --color-edge: #d5d7e0;
+  --color-edge-soft: #e4e6ee;
+  --color-surface: #f3f4f7;
+  --color-map: #eef0f4;
+
+  --text-xs: 13px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 18px;
+  --text-base: 15px;
+  --text-base--line-height: 18px;
+  --text-lg: 17px;
+  --text-lg--line-height: 22px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Leaflet: let our pins and controls carry the look. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-map);
+}
+.leaflet-div-icon {
+  background: transparent;
+  border: none;
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+}
