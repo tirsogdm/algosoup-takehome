@@ -6,6 +6,14 @@ Virtual queues for short-lived events in London: pop-ups, drops, signings, meet 
 
 ## Before the clock
 
+Everything listed here happened before the timed hour; no app code was written.
+
+- **Idea.** I brainstormed several ideas of my own (an engagement-status tool for engineering firms, bill splitting, a wardrobe/equipment inventory, virtual queues) and pressure-tested them with Claude. I chose virtual queues for short-lived events (pop-ups, drops, signings, talks) as opposed to long-running businesses like barbers (which required more elaborate booking systems). Queue creators (hosts, venues, promoters) pay, per queue, by usage, or by subscription; joining is free. The idea is to make it very easy for anyone to spin up a queue.
+- **Design (Paper).** A few sessions of back and forth, partly drawn by me and partly by Claude under my direction, converging on the right conceptual model (one live page, wait time over position, no accounts, queue-defined questions) and then the screens: explore, join, ticket, you're up, host console and create queue, on mobile and desktop, plus read-me boards (agent-written) recording the design rules. Link: https://app.paper.design/file/01M8Y6NGTPSB40C8AXJBNPWMCW/p-1-0
+- **Setup.** Accounts and plumbing only: domain (nextup.me.uk), Resend with a verified sending domain, a Vercel project, a Neon database, and environment variables. I also copied Matt Pocock's agent skills into the repo (configured at the start of the build session). The empty "Initial commit" is Conductor's placeholder for a new repo.
+
+The build session starts from a short brief and the Paper link; its full transcript is exported alongside this repo.
+
 ## Try it
 
 1. Open https://www.nextup.me.uk, pick a queue on the map or in the list, and join with your own email (you'll get a "You're in" email with your Ticket link).
@@ -64,7 +72,7 @@ Development, preview and production share one Neon database, so seeding locally 
 
 ## Cut for time
 
-The build had about an hour, cut from the end of the priority list:
+The build ran over the hour (core loop live after about 1h30) to finish the core flow. Cut, from the end of the priority list:
 - **Create queue** (ticket 06): the "For hosts" link has nowhere to go yet; hosts exist only through the seed.
 - **Opening-hours join rules** (ticket 06): stopping joins once the estimate runs past closing time. Joins are already refused when a queue is paused, closed, outside its hours or finished.
 - **Pass to a friend**, **pin clustering** and the **question builder**: cut up front; seeded Questions still work.
