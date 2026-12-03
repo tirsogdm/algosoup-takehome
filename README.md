@@ -4,7 +4,7 @@ Virtual queues for short-lived events in London: pop-ups, drops, signings, meet 
 
 ## Stack
 
-Next.js (App Router, Cache Components) + TypeScript + Tailwind on Vercel (`lon1`), Neon Postgres (eu-west-2) + Drizzle, Leaflet, postcodes.io, Resend.
+Next.js (App Router, Cache Components) + TypeScript + Tailwind on Vercel (`lhr1`, London), Neon Postgres (eu-west-2) + Drizzle, Leaflet, postcodes.io, Resend.
 
 ## Running it
 
